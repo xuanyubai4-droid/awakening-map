@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>觉知地图 · 人类修行次第自我评估</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap');
+
+  :root {
+    --ink: #1a1814;
+    --paper: #f5f0e8;
+    --stone: #8c8478;
+    --gold: #b8975a;
+    --gold-light: #d4b483;
+    --mist: #e8e2d6;
+    --deep: #2d2820;
+    --accent: #7a6a52;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Noto Serif SC', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* 纸张纹理 */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(184,151,90,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(122,106,82,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 60px 32px 100px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 顶部题词 */
+  .header {
+    text-align: center;
+    margin-bottom: 64px;
+    opacity: 0;
+    animation: fadeUp 1.2s ease forwards;
+  }
+
+  .header-eyebrow {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .header h1 {
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 300;
+    letter-spacing: 0.15em;
+    line-height: 1.4;
+    color: var(--deep);
+    margin-bottom: 16px;
+  }
+
+  .header-divider {
+    width: 60px;
+    height: 1px;
+    background: var(--gold);
+    margin: 24px auto;
+    opacity: 0.6;
+  }
+
+  .header-subtitle {
+    font-size: 13px;
+    color: var(--stone);
+    line-height: 2;
+    font-weight: 300;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  /* 说明卡片 */
+  .intro-card {
+    background: rgba(255,255,255,0.5);
+    border: 1px solid rgba(184,151,90,0.2);
+    border-radius: 2px;
+    padding: 28px 32px;
+    margin-bottom: 52px;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 0.3s forwards;
+  }
+
+  .intro-card p {
+    font-size: 13px;
+    color: var(--stone);
+    line-height: 2.2;
+    font-weight: 300;
+  }
+
+  /* 维度区块 */
+  .dimension {
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards;
+  }
+
+  .dimension-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(184,151,90,0.25);
+  }
+
+  .dimension-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+
+  .dimension-title {
+    font-size: 17px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    color: var(--deep);
+    flex: 1;
+  }
+
+  .dimension-meta {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--stone);
+    flex-shrink: 0;
+  }
+
+  /* 问题项 */
+  .question {
+    margin-bottom: 28px;
+    padding: 20px 0;
+    border-bottom: 1px solid rgba(140,132,120,0.12);
+  }
+
+  .question:last-child {
+    border-bottom: none;
+  }
+
+  .question-text {
+    font-size: 14px;
+    line-height: 2;
+    color: var(--ink);
+    font-weight: 300;
+    margin-bottom: 16px;
+  }
+
+  .question-note {
+    font-size: 11.5px;
+    color: var(--stone);
+    line-height: 1.8;
+    font-style: italic;
+    margin-bottom: 14px;
+    padding-left: 12px;
+    border-left: 2px solid rgba(184,151,90,0.3);
+  }
+
+  /* 滑块 */
+  .slider-wrap {
+    position: relative;
+    padding: 8px 0 28px;
+  }
+
+  .slider {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 1px;
+    background: var(--mist);
+    outline: none;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2px solid var(--gold);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 0 0 3px rgba(184,151,90,0.1);
+  }
+
+  .slider::-webkit-slider-thumb:hover {
+    background: var(--gold-light);
+    transform: scale(1.15);
+    box-shadow: 0 0 0 6px rgba(184,151,90,0.15);
+  }
+
+  .slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2px solid var(--gold);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+
+  .slider-label {
+    font-size: 10px;
+    color: var(--stone);
+    letter-spacing: 0.05em;
+  }
+
+  .slider-value {
+    position: absolute;
+    right: 0;
+    top: -4px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    color: var(--gold);
+    min-width: 30px;
+    text-align: right;
+    transition: opacity 0.2s;
+  }
+
+  /* 总览仪表 */
+  .overview {
+    margin-top: 64px;
+    padding: 40px 36px;
+    background: rgba(255,255,255,0.6);
+    border: 1px solid rgba(184,151,90,0.25);
+    border-radius: 2px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards;
+  }
+
+  .overview-title {
+    text-align: center;
+    font-size: 13px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    margin-bottom: 36px;
+    font-weight: 300;
+  }
+
+  /* 雷达图区域 */
+  .radar-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 36px;
+  }
+
+  canvas#radar {
+    max-width: 100%;
+  }
+
+  /* 维度分数列表 */
+  .scores-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+
+  @media (max-width: 480px) {
+    .scores-grid { grid-template-columns: 1fr; }
+  }
+
+  .score-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .score-bar-wrap {
+    flex: 1;
+    height: 2px;
+    background: var(--mist);
+    border-radius: 1px;
+    overflow: hidden;
+  }
+
+  .score-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 1px;
+    transition: width 0.8s ease;
+    width: 0%;
+  }
+
+  .score-label {
+    font-size: 11px;
+    color: var(--stone);
+    white-space: nowrap;
+    letter-spacing: 0.05em;
+    min-width: 72px;
+  }
+
+  .score-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    color: var(--gold);
+    min-width: 28px;
+    text-align: right;
+  }
+
+  /* 总体感悟 */
+  .reflection {
+    padding: 24px;
+    background: rgba(184,151,90,0.05);
+    border-left: 2px solid var(--gold);
+    margin-top: 8px;
+  }
+
+  .reflection-label {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .reflection-text {
+    font-size: 13px;
+    line-height: 2.2;
+    color: var(--stone);
+    font-weight: 300;
+    min-height: 40px;
+    transition: all 0.4s ease;
+  }
+
+  /* 底部 */
+  .footer {
+    text-align: center;
+    margin-top: 64px;
+    padding-top: 32px;
+    border-top: 1px solid rgba(140,132,120,0.15);
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards;
+  }
+
+  .footer p {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--stone);
+    line-height: 2;
+  }
+
+  /* 动画 */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .dim-1 { animation-delay: 0.4s; }
+  .dim-2 { animation-delay: 0.55s; }
+  .dim-3 { animation-delay: 0.7s; }
+  .dim-4 { animation-delay: 0.85s; }
+  .dim-5 { animation-delay: 1.0s; }
+  .dim-6 { animation-delay: 1.15s; }
+  .dim-7 { animation-delay: 1.3s; }
+  .dim-8 { animation-delay: 1.45s; }
+  .overview { animation-delay: 1.6s; }
+  .footer { animation-delay: 1.75s; }
+
+  /* 进度条 */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    z-index: 100;
+    transition: width 0.3s ease;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="container">
+
+  <div class="header">
+    <div class="header-eyebrow">Self-Awareness Map</div>
+    <h1>觉 知 地 图</h1>
+    <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:var(--gold);letter-spacing:0.1em;">人类修行次第自我评估</p>
+    <div class="header-divider"></div>
+    <p class="header-subtitle">
+      这不是测验，没有高低，没有对错。<br>
+      它只是一面镜子，帮你看见此刻真实的自己。
+    </p>
+  </div>
+
+  <div class="intro-card">
+    <p>
+      请在安静的状态下完成。每一题拖动滑块，选择最接近你真实感受的位置。
+      不必思考"应该是什么"，只问"此刻是什么"。
+      完成后，下方会生成你当前的觉知地图，供你参考与反思。
+    </p>
+  </div>
+
+  <!-- 维度一：清醒的注意力 -->
+  <div class="dimension dim-1">
+    <div class="dimension-header">
+      <span class="dimension-number">I</span>
+      <span class="dimension-title">清醒的注意力</span>
+      <span class="dimension-meta">Lucid Attention</span>
+    </div>
+
+    <div class="question">
+      <div class="question-text">此刻，你有多少时候是真正"在场"的——不是在想过去或未来，而是完整地活在正在发生的事里？</div>
+      <div class="question-note">留意：刷手机时、和人说话时、吃饭时，你的注意力在哪里。</div>
+      <div class="slider-wrap">
+        <span class="slider-value" id="v1-1">5</span>
+        <input type="range" class="slider" min="1" max="10" value="5" data-dim="1" data-q="1" id="s1-1">
+        <div class="slider-labels"><span class="slider-label">几乎从不</span><span class="slider-label">完全在场</span></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="question-text">你能在一件事上持续专注超过30分钟，不被内外部干扰打断吗？</div>
+      <div class="question-note">不是强迫自己，而是自然地沉浸其中。</div>
+      <div class="slider-wrap">
+        <span class="slider-value" id="v1-2">5</span>
+        <input type="range" class="slider" min="1" max="10" value="5" data-dim="1" data-q="2" id="s1-2">
+        <div class="slider-labels"><span class="slider-label">几乎不能</span><span class="slider-label">轻松做到</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 维度二：身体健康 -->
+  <div class="dimension dim-2">
+    <div class="dimension-header">
+      <span class="dimension-number">II</span>
+      <span class="dimension-title">身体健康</span>
+      <span class="dimension-meta">Physical Vitality</span>
+    </div>
+
+    <div class="question">
+      <div class="question-text">你的身体此刻给你的感受是什么？它是一个可以信任的容器，还是一个你经常忽略或感到疲惫的负担？</div>
+      <div class="question-note">睡眠、饮食、运动、慢性疼痛或疲劳——综合感受。</div>
+      <div class="slider-wrap">
+        <span class="slider-value" id="v2-1">5</span>
+        <input type="range" class="slider" min="1" max="10" value="5" data-dim="2" data-q="1" id="s2-1">
+        <div class="slider-labels"><span class="slider-label">疲惫沉重</span><span class="slider-label">轻盈充沛</span></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="question-text">你是否真正倾听身体的信号——饥饿、疲劳、疼痛——而不是压制或忽略它们？</div>
+      <div class="slider-wrap">
+        <span class="slider-value" id="v2-2">5</span>
+        <input type="range" class="slider" min="1" max="10" value="5" data-dim="2" data-q="2" id="s2-2">
+        <div class="slider-labels"><span class="slider-label">几乎忽略</span><span class="slider-label">高度倾听</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 维度三：真实的感受力 -->
+  <div class="dimension dim-3">
+    <div class="dimension-header">
+      <span class="dimension-number">III</span>
+      <span class="dimension-title">真实的感受力</span>
+      <span class="dimension-meta">Authentic Sensitivity</span>
+    </div>
+
+    <div class="question">
+      <div class="question-text">你上一次被某件事真正触动——一首音乐、一片风景、一句话、一个人——是什么时候？那种触动是真实的，还是表演给自己看的？</div>
+      <div class="question-note">感受力是能被真实穿透，而不是隔着玻璃"欣赏"。</div>
+      <div class="slider-wrap">
+        <span class="slider-value" id="v3-1">5</span>
+        <input type="range" class="slider" min="1" max="10" value="5" data-dim="3" data-q="1" id="s3-1">
+        <div class="slider-labels"><span class="slider-label">很久以前</span><span class="slider-label">经常发生</span></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="question-text">当你感到不舒服——无聊、孤独、焦虑——你能和这种感受同在，而不是立刻逃向手机、食物或娱乐吗？</div>
+      <div class="slider-wrap">
+        <span class="slider-value" id="v3-2">5</span>
+        <input type="range" class="slider" min="1" max="10" value="5" data-dim="3" data-q="2" id="s3-2">
+        <div class="slider-labels"><span class="slider-label">立刻逃离</span><span class="slider-label">能够同在</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 维度四：时间与情绪主权 -->
+  <div class="dimension dim-4">
+    <div class="dimension-header">
+      <span class="dimension-number">IV</span>
+      <span class="dimension-title">时间与情绪主权</span>
+      <span class="dimension-meta">Sovereignty</span>
+    </div>
+
+    <div class="question">
+      <div class="question-text">你一周里，有多少时间是真正由自己决定如何使用的——不是被工作、他人期待或社会压力驱动的？</div>
+      <div class="slider-wrap">
+        <span class="slider-value" id="v4-1">5</span>
+        <input type="range" class="slider" min="1" max="10" value="5" data-dim="4" data-q="1" id="s4-1">
+        <div class="slider-labels"><span class="slider-label">几乎没有</span><span class="slider-label">大部分时间</span></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="question-text">当外部事件触发你的情绪时，你能觉察到"我正在愤怒/恐惧/悲伤"，并在一段时间内回到稳定吗？</div>
+      <div class="question-note">不是"不动情"，而是"能回来"。</div>
+      <div class="slider-wrap">
+        <span class="slider-value" id="v4-2">5</span>
+        <input type="range" class="slider" min="1" max="10" value="5" data-dim="4" data-q="2" id="s4-2">
+        <div class="slider-labels"><span class="slider-label">常被淹没</span><span class="slider-label">总能回来</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 维度五：物质安全感 -->
+  <div class="dimension dim-5">
+    <div class="dimension-header">
+      <span class="dimension-number">V</span>
+      <span class="dimension-title">物质安全感</span>
+      <span class="dimension-meta">Material Security</span>
+    </div>
+
+    <div class="question">
+      <div class="question-text">你的日常决策中，有多少是被金钱的有无所驱动的？你能在不焦虑金钱的状态下做选择吗？</div>
+      <div class="question-note">这不是问你有多少钱，而是问钱在你的决策里占多少权重。</div>
+      <div class="slider-wrap">
+        <span class="slider-value" id="v5-1">5</span>
+        <input type="range" class="slider" min="1" max="10" value="5" data-dim="5" data-q="1" id="s5-1">
+        <div class="slider-labels"><span class="slider-label">高度焦虑</span><span class="slider-label">基本自由</span></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="question-text">你是否有足够的储备，让你在不喜欢的处境里选择离开，而不是因为经济原因必须留下？</div>
+      <div class="slider-wrap">
+        <span class="slider-value" id="v5-2">5</span>
+        <input type="range" class="slider" min="1" max="10" value="5" data-dim="5" data-q="2" id="s5-2">
+        <div class="slider-labels"><span class="slider-label">没有退路</span><span class="slider-label">随时可以离开</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 维度六：创造力与意义感 -->
+  <div class="dimension dim-6">
+    <div class="dimension-header">
+      <span class="dimension-number">VI</span>
+      <span class="dimension-title">创造力与意义感</span>
+      <span class="dimension-meta">Creative Meaning</span>
+    </div>
+
+    <div class="question">
+      <div class="question-text">你每天有没有某些时刻，是真正觉得"这件事值得做"的——不是因为它有用，而是因为它本身就是好的？</div>
+      <div class="slider-wrap">
+        <span class="slider-value" id="v6-1">5</span>
+        <input type="range" class="slider" min="1" max="10" value="5" data-dim="6" data-q="1" id="s6-1">
+        <div class="slider-labels"><span class="slider-label">几乎没有</span><span class="slider-label">每天都有</span></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="question-text">你现在正在做的事情，有没有让你感到自己在生长——在变得更完整，而不只是在消耗？</div>
+      <div class="slider-wrap">
+        <span class="slider-value" id="v6-2">5</span>
+        <input type="range" class="slider" min="1" max="10" value="5" data-dim="6" data-q="2" id="s6-2">
+        <div class="slider-labels"><span class="slider-label">在消耗</span><span class="slider-label">在生长</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 维度七：真实的关系 -->
+  <div class="dimension dim-7">
+    <div class="dimension-header">
+      <span class="dimension-number">VII</span>
+      <span class="dimension-title">真实的关系</span>
+      <span class="dimension-meta">Authentic Connection</span>
+    </div>
+
+    <div class="question">
+      <div class="question-text">你生命中，有没有至少一个人——可以不表演、不解释、不需要被理解——只是真实地存在？</div>
+      <div class="slider-wrap">
+        <span class="slider-value" id="v7-1">5</span>
+        <input type="range" class="slider" min="1" max="10" value="5" data-dim="7" data-q="1" id="s7-1">
+        <div class="slider-labels"><span class="slider-label">没有</span><span class="slider-label">有，不止一个</span></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="question-text">你在关系里，能真实地说"不"，能真实地表达需求，而不是一直在管理对方的感受？</div>
+      <div class="slider-wrap">
+        <span class="slider-value" id="v7-2">5</span>
+        <input type="range" class="slider" min="1" max="10" value="5" data-dim="7" data-q="2" id="s7-2">
+        <div class="slider-labels"><span class="slider-label">很难做到</span><span class="slider-label">自然而然</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 维度八：与无常同行 -->
+  <div class="dimension dim-8">
+    <div class="dimension-header">
+      <span class="dimension-number">VIII</span>
+      <span class="dimension-title">与无常同行</span>
+      <span class="dimension-meta">Embracing Impermanence</span>
+    </div>
+
+    <div class="question">
+      <div class="question-text">你能在失去某样东西——关系、机会、健康、青春——之后，真正继续向前，而不是长久地停在那个失去里？</div>
+      <div class="question-note">不是"假装不在乎"，而是经历悲伤之后，能够继续流动。</div>
+      <div class="slider-wrap">
+        <span class="slider-value" id="v8-1">5</span>
+        <input type="range" class="slider" min="1" max="10" value="5" data-dim="8" data-q="1" id="s8-1">
+        <div class="slider-labels"><span class="slider-label">常常卡住</span><span class="slider-label">能够流动</span></div>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="question-text">你有没有真正感受过：此刻已经足够了，不需要任何事情不同于它现在的样子？</div>
+      <div class="question-note">哪怕只是一瞬间。</div>
+      <div class="slider-wrap">
+        <span class="slider-value" id="v8-2">5</span>
+        <input type="range" class="slider" min="1" max="10" value="5" data-dim="8" data-q="2" id="s8-2">
+        <div class="slider-labels"><span class="slider-label">从未</span><span class="slider-label">时常如此</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 总览 -->
+  <div class="overview">
+    <div class="overview-title">· 你的觉知地图 ·</div>
+
+    <div class="radar-wrap">
+      <canvas id="radar" width="340" height="340"></canvas>
+    </div>
+
+    <div class="scores-grid" id="scoresGrid"></div>
+
+    <div class="reflection">
+      <div class="reflection-label">当下的映照</div>
+      <div class="reflection-text" id="reflectionText">拖动上方滑块，地图将自动生成。</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>
+      万物皆流，无物常驻。<br>
+      应无所住，而生其心。<br><br>
+      这张地图不是终点，它只是你此刻的样子。<br>
+      明天再来看，它会不同。
+    </p>
+  </div>
+
+</div>
+
+<script>
+// 数据结构
+const dims = [
+  { id: 1, name: '清醒的注意力', short: '注意力' },
+  { id: 2, name: '身体健康', short: '健康' },
+  { id: 3, name: '真实的感受力', short: '感受力' },
+  { id: 4, name: '时间与情绪主权', short: '主权' },
+  { id: 5, name: '物质安全感', short: '安全感' },
+  { id: 6, name: '创造力与意义感', short: '意义感' },
+  { id: 7, name: '真实的关系', short: '关系' },
+  { id: 8, name: '与无常同行', short: '无常' },
+];
+
+const scores = {
+  1: [5, 5], 2: [5, 5], 3: [5, 5], 4: [5, 5],
+  5: [5, 5], 6: [5, 5], 7: [5, 5], 8: [5, 5]
+};
+
+function getDimScore(dim) {
+  return (scores[dim][0] + scores[dim][1]) / 2;
+}
+
+// 滑块初始化
+document.querySelectorAll('.slider').forEach(slider => {
+  const dim = slider.dataset.dim;
+  const q = parseInt(slider.dataset.q) - 1;
+  const valEl = document.getElementById(`v${dim}-${parseInt(slider.dataset.q)}`);
+
+  slider.addEventListener('input', () => {
+    const val = parseInt(slider.value);
+    valEl.textContent = val;
+    scores[parseInt(dim)][q] = val;
+
+    // 更新进度条
+    updateProgress();
+    drawRadar();
+    updateScores();
+    updateReflection();
+  });
+});
+
+// 进度条
+function updateProgress() {
+  const allSliders = document.querySelectorAll('.slider');
+  const total = allSliders.length * 10;
+  let current = 0;
+  allSliders.forEach(s => current += parseInt(s.value));
+  const pct = (current / total) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// 分数列表
+function updateScores() {
+  const grid = document.getElementById('scoresGrid');
+  grid.innerHTML = '';
+  dims.forEach(d => {
+    const score = getDimScore(d.id);
+    const pct = (score / 10) * 100;
+    grid.innerHTML += `
+      <div class="score-item">
+        <span class="score-label">${d.short}</span>
+        <div class="score-bar-wrap">
+          <div class="score-bar" style="width:${pct}%"></div>
+        </div>
+        <span class="score-num">${score.toFixed(1)}</span>
+      </div>
+    `;
+  });
+}
+
+// 经典引句库——按维度 × 状态分层
+// 每个维度有低分（<5）和高分（>=5）两句，来自不同经典
+const dimQuotes = {
+  1: { // 清醒的注意力
+    low:  { quote: '狂心若歇，歇即菩提。', source: '《楞严经》' },
+    high: { quote: '为学日益，为道日损。损之又损，以至於無為。', source: '《道德经》' }
+  },
+  2: { // 身体健康
+    low:  { quote: '此身难得，此刻难留。莫待无常至，空余悔与愁。', source: '《次第花开》' },
+    high: { quote: '人能常清静，天地悉皆归。', source: '《太上老君说常清静经》' }
+  },
+  3: { // 真实的感受力
+    low:  { quote: '凡所有相，皆是虚妄。若见诸相非相，即见如来。', source: '《金刚经》' },
+    high: { quote: '光明者，自性也。性无善无恶，光亦无善无恶。', source: '《太乙金华宗旨》' }
+  },
+  4: { // 时间与情绪主权
+    low:  { quote: '心不在焉，视而不见，听而不闻，食而不知其味。', source: '《正见》' },
+    high: { quote: '应无所住，而生其心。', source: '《金刚经》' }
+  },
+  5: { // 物质安全感
+    low:  { quote: '祸莫大于不知足，咎莫大于欲得。故知足之足，常足矣。', source: '《道德经》' },
+    high: { quote: '既来之，则安之。一切都恰如其分地发生着。', source: '《悉达多》' }
+  },
+  6: { // 创造力与意义感
+    low:  { quote: '你的使命并非寻找爱，而是找到你内心阻碍爱的那堵墙。', source: '《人间是剧场》' },
+    high: { quote: '一花一世界，一叶一菩提。', source: '《妙法莲华经》' }
+  },
+  7: { // 真实的关系
+    low:  { quote: '善者，吾善之；不善者，吾亦善之，德善。信者，吾信之；不信者，吾亦信之，德信。', source: '《道德经》' },
+    high: { quote: '你不孤独。每个人都有自己的旅程，而旅程本身就是归宿。', source: '《前往伊斯特兰的旅程》' }
+  },
+  8: { // 与无常同行
+    low:  { quote: '色不异空，空不异色，色即是空，空即是色。', source: '《心经》' },
+    high: { quote: '逝者如斯夫，不舍昼夜。万物并作，吾以观复。', source: '《道德经》' }
+  }
+};
+
+// 总体状态映照
+const overallReflections = [
+  {
+    max: 3.5,
+    text: '此刻，你可能正处于一个需要被好好照顾的阶段。不必着急改变，先停下来看见自己在哪里，已经是最重要的一步。'
+  },
+  {
+    max: 5.5,
+    text: '你的地图有光，也有阴影。这是最真实的状态。某些维度正在生长，某些正在休眠。无需强求平衡，只需如实看见。'
+  },
+  {
+    max: 7.5,
+    text: '你正处于一个相对清醒的阶段。你有足够的资源去探索，也有足够的空间去深入。留意那些还没被完全照亮的角落。'
+  },
+  {
+    max: 10,
+    text: '你的觉知地图此刻相当丰盈。但记得：高分不是目标，真实才是。明天再来，它会不同，那才是真正的流动。'
+  }
+];
+
+function updateReflection() {
+  const avg = dims.reduce((sum, d) => sum + getDimScore(d.id), 0) / dims.length;
+
+  // 找最低维度
+  let minDim = dims[0];
+  let minScore = getDimScore(dims[0].id);
+  dims.forEach(d => {
+    const s = getDimScore(d.id);
+    if (s < minScore) { minScore = s; minDim = d; }
+  });
+
+  // 总体映照
+  const overall = overallReflections.find(r => avg <= r.max);
+
+  // 针对最低维度的经典引句
+  const dq = dimQuotes[minDim.id];
+  const chosen = minScore < 5 ? dq.low : dq.high;
+
+  const el = document.getElementById('reflectionText');
+  el.innerHTML = `
+    <span style="display:block;margin-bottom:14px;">${overall.text}</span>
+    <span style="display:block;padding:14px 16px;background:rgba(184,151,90,0.06);border-left:2px solid rgba(184,151,90,0.4);margin-top:4px;">
+      <span style="display:block;font-size:14px;line-height:2;color:#2d2820;letter-spacing:0.08em;">"${chosen.quote}"</span>
+      <span style="display:block;font-size:10.5px;color:#b8975a;letter-spacing:0.2em;margin-top:8px;font-family:'Cormorant Garamond',serif;font-style:italic;">— ${chosen.source}　·　此刻最需关注：${minDim.name}</span>
+    </span>
+  `;
+}
+
+// 雷达图
+function drawRadar() {
+  const canvas = document.getElementById('radar');
+  const ctx = canvas.getContext('2d');
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2;
+  const R = 130;
+  const n = dims.length;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // 背景网格
+  for (let level = 1; level <= 5; level++) {
+    const r = (R / 5) * level;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+      const x = cx + r * Math.cos(angle);
+      const y = cy + r * Math.sin(angle);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = level === 5 ? 'rgba(184,151,90,0.2)' : 'rgba(184,151,90,0.08)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  // 轴线
+  for (let i = 0; i < n; i++) {
+    const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + R * Math.cos(angle), cy + R * Math.sin(angle));
+    ctx.strokeStyle = 'rgba(184,151,90,0.15)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  // 标签
+  ctx.font = '11px Noto Serif SC, serif';
+  ctx.fillStyle = 'rgba(140,132,120,0.9)';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i < n; i++) {
+    const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+    const labelR = R + 22;
+    const x = cx + labelR * Math.cos(angle);
+    const y = cy + labelR * Math.sin(angle);
+    ctx.fillText(dims[i].short, x, y);
+  }
+
+  // 数据多边形
+  const dataPoints = dims.map((d, i) => {
+    const score = getDimScore(d.id);
+    const r = (R / 10) * score;
+    const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+    return { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) };
+  });
+
+  ctx.beginPath();
+  dataPoints.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(184,151,90,0.12)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(184,151,90,0.7)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // 数据点
+  dataPoints.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#b8975a';
+    ctx.fill();
+  });
+}
+
+// 初始化
+updateScores();
+updateReflection();
+drawRadar();
+updateProgress();
+</script>
+</body>
+</html>
